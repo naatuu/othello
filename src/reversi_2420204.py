@@ -786,7 +786,7 @@ def simulated_annealing(
 # plt.show()
 
 
-def tournament_select(population, fitnesses, k=10):  # 練習39：トーナメント選択
+def tournament_select(population, fitnesses, k=3):  # 練習39：トーナメント選択
     """k 個をランダムに選び、その中で最良の個体を返す"""
     candidates = random.sample(range(len(population)), k)
     best = max(candidates, key=lambda i: fitnesses[i])
@@ -867,10 +867,10 @@ n_games_common = 10  # 1回の適合度測定に使う試合数
 print("\n[実行中] 焼きなまし法...")
 _, sa_history = simulated_annealing(
     initial_weights=initial_w,
-    max_iter=20,
-    sigma=15.0,
-    T0=10.0,
-    T_end=0.1,
+    max_iter=20,  # 反復回数
+    sigma=15.0,  # ノイズ
+    T0=10.0,  # 初期温度
+    T_end=0.1,  # 終了温度
     baseline=initial_w,
     n_games=n_games_common,
     depth=depth,
@@ -887,31 +887,33 @@ _, ga_history = genetic_algorithm(
     sigma=15.0,
 )
 
-# --- 各データの「消費した総ゲーム数（横軸）」を計算してプロット ---
-# 横軸を「世代/反復数」ではなく「それまでに消費した総ゲーム数」に揃えることで、真の効率が見えます。
-hc_games = [h[0] * n_games_common for h in hc_history]
-hc_fits = [h[2] for h in hc_history]
 
+# --- 各データの「消費した総ゲーム数（横軸）」を計算してプロット ---
+# 横軸を「それまでに消費した総ゲーム数」に揃えることで、SAとGAの真の効率をフェアに比較します。
 sa_games = [s[0] * n_games_common for s in sa_history]
 sa_fits = [s[2] for s in sa_history]
 
-# GAは各世代の終わりに pop_size * n_games ずつ消費していく
+# GAは各世代の終わりに pop_size(5) * n_games ずつ消費していく
 ga_games = [(g[0] + 1) * 5 * n_games_common for g in ga_history]
 ga_fits = [g[2] for g in ga_history]
-# スタート地点（0試合時点）として初期の最高値を先頭に補完
+
+# スタート地点（0試合時点）の補完
+# GAの初期(第0世代)の値をスタート基準とし、0時点へ安全に挿入します
+initial_fitness = ga_history[0][2] if ga_history else sa_fits[0]
 ga_games.insert(0, 0)
-ga_fits.insert(0, hc_fits[0])
+ga_fits.insert(0, initial_fitness)
 
 # --- グラフ描画と自動保存 ---
 plt.figure(figsize=(10, 6))
 
-plt.plot(hc_games, hc_fits, marker="o", label="Hill Climbing", color="blue")
 plt.plot(sa_games, sa_fits, marker="s", label="Simulated Annealing", color="green")
 plt.plot(
     ga_games, ga_fits, marker="^", label="Genetic Algorithm", color="red", linewidth=2
 )
 
-plt.title("Practice 42: Optimization Performance Comparison (Budget = 200 Games)")
+plt.title(
+    "Practice 42: Optimization Performance (Simulated Annealing vs Genetic Algorithm)"
+)
 plt.xlabel("Total Evaluated Games (Computational Cost)")
 plt.ylabel("Best Fitness (Wins)")
 plt.xlim(0, 200)
@@ -919,7 +921,7 @@ plt.grid(True)
 plt.legend()
 
 # 高画質（dpi=300）で枠外はみ出しを防いで保存
-plt.savefig("練習42.png", dpi=300, bbox_inches="tight")
+plt.savefig("練習42_SA_GA比較.png", dpi=300, bbox_inches="tight")
 plt.show()
 
 # --- 最終最良適合度と最良重みの表示システム ---
@@ -929,15 +931,7 @@ print(
 )
 print("=" * 80)
 
-# 1. 山登り法（historyの最後の要素から取得）
-hc_final_step = hc_history[-1]
-hc_best_weight = hc_final_step[1]
-hc_best_fit = hc_final_step[2]
-hc_weight_str = f"[{', '.join([f'{w:.2f}' for w in hc_best_weight])}]"
-print(f"{'Hill Climbing':<25} | {hc_best_fit:<12d} | {hc_weight_str:<30}")
-
-# 2. 焼きなまし法（変数の直参照を避け、sa_historyの全履歴から最高値を自動抽出）
-# 履歴の中で一番高い勝数（適合度）を持つインデックスを見つける
+# 1. 焼きなまし法（sa_historyの全履歴から最高値を自動抽出）
 sa_best_idx = max(range(len(sa_history)), key=lambda i: sa_history[i][2])
 sa_best_step = sa_history[sa_best_idx]
 sa_best_weight = sa_best_step[1]
@@ -945,7 +939,7 @@ sa_best_fit = sa_best_step[2]
 sa_weight_str = f"[{', '.join([f'{w:.2f}' for w in sa_best_weight])}]"
 print(f"{'Simulated Annealing':<25} | {sa_best_fit:<12d} | {sa_weight_str:<30}")
 
-# 3. 遺伝学的アルゴリズム（ga_historyの最後の要素から取得）
+# 2. 遺伝学的アルゴリズム（ga_historyの最後の要素から取得）
 ga_final_step = ga_history[-1]
 ga_best_weight = ga_final_step[1]
 ga_best_fit = ga_final_step[2]
@@ -956,28 +950,18 @@ print("=" * 80)
 
 
 print("\n" + "=" * 40)
-print(" 練習43：考察データの収集シミュレーション")
+print(" 練習43：考察データの収集シミュレーション (SA vs GA)")
 print("=" * 40)
 
-# 1. 基準AI（ベースライン）とは全く異なる、位置点・確定石を極端に重視した「未知の強敵」を用意
+# 1. 位置点・確定石を極端に重視した「未知の強敵」を用意
 test_opponent_weight = [10.0, 5.0, 300.0, 1000.0]
 eval_test_opponent = make_eval_node(test_opponent_weight)
 
 # --- 💡 履歴リスト(history)から最良の重みを安全に自動抽出 ---
-# ① 山登り法
-hc_best_idx = max(range(len(hc_history)), key=lambda i: hc_history[i][2])
-w_hc = hc_history[hc_best_idx][1]
-
-# ② 焼きなまし法
-sa_best_idx = max(range(len(sa_history)), key=lambda i: sa_history[i][2])
-w_sa = sa_history[sa_best_idx][1]
-
-# ③ 遺伝学的アルゴリズム
-ga_best_idx = max(range(len(ga_history)), key=lambda i: ga_history[i][2])
-w_ga = ga_history[ga_best_idx][1]
+w_sa = sa_history[max(range(len(sa_history)), key=lambda i: sa_history[i][2])][1]
+w_ga = ga_history[max(range(len(ga_history)), key=lambda i: ga_history[i][2])][1]
 
 algorithms = {
-    "Hill Climbing": w_hc,
     "Simulated Annealing": w_sa,
     "Genetic Algorithm": w_ga,
 }
@@ -1020,7 +1004,7 @@ print(
 )
 print("-" * 80)
 
-# 最初の共通ベースライン初期値 [3.0, 20.0, 100.0, 500.0] を指定
+# 最初の共通ベースライン初期値 [3.0, 20.0, 100.0, 500.0]
 initial_w = [3.0, 20.0, 100.0, 500.0]
 
 for name, weight in algorithms.items():
@@ -1031,3 +1015,136 @@ for name, weight in algorithms.items():
     print(f"{name:<20} | {scores[0]:<12d} | {scores[1]:<12d} | {scores[2]:<12d}")
 
 print("-" * 80)
+
+
+# =====================================================================
+# 総試合数 200回・深さ 3 固定でのパラメータ最適化実験
+depth_fixed = 3
+initial_w = [3.0, 20.0, 100.0, 500.0]
+
+# 総試合数が 200 になるように設計した実験パターン
+experiment_patterns = {
+    "パターン 1 ": {
+        "max_iter": 20,
+        "n_games": 10,
+        "sigma": 15.0,
+        "T0": 10.0,
+        "T_end": 0.1,
+    },
+    "パターン 2 ": {
+        "max_iter": 10,
+        "n_games": 20,  # 1回の評価精度を高める
+        "sigma": 15.0,
+        "T0": 10.0,
+        "T_end": 0.1,
+    },
+    "パターン 3": {
+        "max_iter": 20,
+        "n_games": 10,
+        "sigma": 30.0,  # 探索幅を広く
+        "T0": 30.0,  # 初期温度を高めに設定して多様性を確保
+        "T_end": 0.5,
+    },
+    "パターン 4": {
+        "max_iter": 8,
+        "n_games": 25,
+        "sigma": 15.0,
+        "T0": 10.0,
+        "T_end": 0.1,
+    },
+    "パターン 5": {
+        "max_iter": 25,
+        "n_games": 8,
+        "sigma": 15.0,
+        "T0": 10.0,
+        "T_end": 0.1,
+    },
+}
+exp_results = {}
+
+print("\n" + "=" * 90)
+print(f" 焼きなまし法 5パターン最適化実験開始 (総試合数: 200, 深さ: {depth_fixed})")
+print("=" * 90)
+
+for name, params in experiment_patterns.items():
+    print(f"\n[実行中] {name}")
+    print(
+        f"  設定: max_iter={params['max_iter']}, n_games={params['n_games']}, "
+        f"sigma={params['sigma']}, T0={params['T0']}, T_end={params['T_end']}"
+    )
+
+    start_time = time.perf_counter()
+
+    best_w, history = simulated_annealing(
+        initial_weights=initial_w,
+        max_iter=params["max_iter"],
+        sigma=params["sigma"],
+        T0=params["T0"],
+        T_end=params["T_end"],
+        baseline=initial_w,
+        n_games=params["n_games"],
+        depth=depth_fixed,
+    )
+
+    elapsed = time.perf_counter() - start_time
+    exp_results[name] = {
+        "best_weight": best_w,
+        "history": history,
+        "best_fitness": max(h[2] for h in history),
+        "n_games_per_step": params["n_games"],
+        "time": elapsed,
+    }
+
+    print(
+        f"  -> 完了 (所要時間: {elapsed:.1f}秒) | 最高勝数: {exp_results[name]['best_fitness']}/{params['n_games']}"
+    )
+
+# --- 横軸を消費した「累計試合数」に揃えてプロット ---
+plt.figure(figsize=(12, 7))
+
+# 各パターンの色を明確に分ける
+colors = ["#2ca02c", "#1f77b4", "#ff7f0e", "#d62728", "#9467bd"]
+
+for i, (name, res) in enumerate(exp_results.items()):
+    history = res["history"]
+    n_games = res["n_games_per_step"]
+
+    # 累計消費試合数
+    evaluated_games = [h[0] * n_games for h in history]
+    # フェアな比較のため勝率（%）に換算
+    win_rates = [(h[2] / n_games) * 100 for h in history]
+
+    plt.plot(
+        evaluated_games,
+        win_rates,
+        marker="o",
+        color=colors[i],
+        label=f"{name} (Max Win Rate: {max(win_rates):.1f}%)",
+    )
+
+plt.title(f"Comparison of 5 SA Patterns (Total 200 Games, Depth {depth_fixed})")
+plt.xlabel("Total Evaluated Games (Computational Cost)")
+plt.ylabel("Best Fitness (Win Rate %)")
+plt.xlim(0, 200)
+plt.ylim(0, 100)
+plt.grid(True, linestyle="--", alpha=0.6)
+plt.legend(loc="lower right")
+
+# 画像として保存
+plt.savefig("焼きなまし法実験no.1.png", dpi=300, bbox_inches="tight")
+plt.show()
+
+# --- 詳細結果のサマリー表示 ---
+print("\n" + "=" * 105)
+print(
+    f"{'実験パターン':<30} | {'最高勝率':<10} | {'最高勝数/n_games':<16} | {'計算時間':<8} | {'獲得した最良の重みベクトル'}"
+)
+print("=" * 105)
+for name, res in exp_results.items():
+    n_games = res["n_games_per_step"]
+    max_rate = (res["best_fitness"] / n_games) * 100
+    w_str = f"[{', '.join([f'{w:.2f}' for w in res['best_weight']])}]"
+    print(
+        f"{name:<30} | {max_rate:>8.1f}% | {res['best_fitness']:>2d} / {n_games:>2d}局{'':<4} | {res['time']:>6.1f}s | {w_str}"
+    )
+print("=" * 105)
