@@ -864,157 +864,157 @@ n_games_common = 10  # 1回の適合度測定に使う試合数
 # )
 
 # 2. 焼きなまし法 (反復20 × 10試合 = 200)
-print("\n[実行中] 焼きなまし法...")
-_, sa_history = simulated_annealing(
-    initial_weights=initial_w,
-    max_iter=20,  # 反復回数
-    sigma=15.0,  # ノイズ
-    T0=10.0,  # 初期温度
-    T_end=0.1,  # 終了温度
-    baseline=initial_w,
-    n_games=n_games_common,
-    depth=depth,
-)
+# print("\n[実行中] 焼きなまし法...")
+#    initial_weights=initial_w,
+#    max_iter=20,  # 反復回数
+#    sigma=15.0,  # ノイズ
+#    T0=10.0,  # 初期温度
+#    T_end=0.1,  # 終了温度
+#    baseline=initial_w,
+#    n_games=n_games_common,
+#    depth=depth,
+# )
 
 # 3. 遺伝学的アルゴリズム (個体5 × 世代4 × 10試合 = 200)
-print("\n[実行中] 遺伝学的アルゴリズム...")
-_, ga_history = genetic_algorithm(
-    pop_size=5,
-    generations=4,
-    baseline=initial_w,
-    n_games=n_games_common,
-    depth=depth,
-    sigma=15.0,
-)
+# print("\n[実行中] 遺伝学的アルゴリズム...")
+# _, ga_history = genetic_algorithm(
+#    pop_size=5,
+#    generations=4,
+#    baseline=initial_w,
+#    n_games=n_games_common,
+#    depth=depth,
+#    sigma=15.0,
+# )
 
 
 # --- 各データの「消費した総ゲーム数（横軸）」を計算してプロット ---
 # 横軸を「それまでに消費した総ゲーム数」に揃えることで、SAとGAの真の効率をフェアに比較します。
-sa_games = [s[0] * n_games_common for s in sa_history]
-sa_fits = [s[2] for s in sa_history]
+# sa_games = [s[0] * n_games_common for s in sa_history]
+# sa_fits = [s[2] for s in sa_history]
 
 # GAは各世代の終わりに pop_size(5) * n_games ずつ消費していく
-ga_games = [(g[0] + 1) * 5 * n_games_common for g in ga_history]
-ga_fits = [g[2] for g in ga_history]
+# ga_games = [(g[0] + 1) * 5 * n_games_common for g in ga_history]
+# ga_fits = [g[2] for g in ga_history]
 
 # スタート地点（0試合時点）の補完
 # GAの初期(第0世代)の値をスタート基準とし、0時点へ安全に挿入します
-initial_fitness = ga_history[0][2] if ga_history else sa_fits[0]
-ga_games.insert(0, 0)
-ga_fits.insert(0, initial_fitness)
+# initial_fitness = ga_history[0][2] if ga_history else sa_fits[0]
+# ga_games.insert(0, 0)
+# ga_fits.insert(0, initial_fitness)
 
 # --- グラフ描画と自動保存 ---
-plt.figure(figsize=(10, 6))
+# plt.figure(figsize=(10, 6))
 
-plt.plot(sa_games, sa_fits, marker="s", label="Simulated Annealing", color="green")
-plt.plot(
-    ga_games, ga_fits, marker="^", label="Genetic Algorithm", color="red", linewidth=2
-)
+# plt.plot(sa_games, sa_fits, marker="s", label="Simulated Annealing", color="green")
+# plt.plot(
+#    ga_games, ga_fits, marker="^", label="Genetic Algorithm", color="red", linewidth=2
+# )
 
-plt.title(
-    "Practice 42: Optimization Performance (Simulated Annealing vs Genetic Algorithm)"
-)
-plt.xlabel("Total Evaluated Games (Computational Cost)")
-plt.ylabel("Best Fitness (Wins)")
-plt.xlim(0, 200)
-plt.grid(True)
-plt.legend()
+# plt.title(
+#    "Practice 42: Optimization Performance (Simulated Annealing vs Genetic Algorithm)"
+# )
+# plt.xlabel("Total Evaluated Games (Computational Cost)")
+# plt.ylabel("Best Fitness (Wins)")
+# plt.xlim(0, 200)
+# plt.grid(True)
+# plt.legend()
 
 # 高画質（dpi=300）で枠外はみ出しを防いで保存
-plt.savefig("練習42_SA_GA比較.png", dpi=300, bbox_inches="tight")
-plt.show()
+# plt.savefig("練習42_SA_GA比較.png", dpi=300, bbox_inches="tight")
+# plt.show()
 
 # --- 最終最良適合度と最良重みの表示システム ---
-print("\n" + "=" * 80)
-print(
-    f"{'アルゴリズム':<25} | {'最終最良適合度':<12} | {'最良重みベクトル [w2, w3, w4, w5]':<30}"
-)
-print("=" * 80)
+# print("\n" + "=" * 80)
+# print(
+#    f"{'アルゴリズム':<25} | {'最終最良適合度':<12} | {'最良重みベクトル [w2, w3, w4, w5]':<30}"
+# )
+# print("=" * 80)
 
 # 1. 焼きなまし法（sa_historyの全履歴から最高値を自動抽出）
-sa_best_idx = max(range(len(sa_history)), key=lambda i: sa_history[i][2])
-sa_best_step = sa_history[sa_best_idx]
-sa_best_weight = sa_best_step[1]
-sa_best_fit = sa_best_step[2]
-sa_weight_str = f"[{', '.join([f'{w:.2f}' for w in sa_best_weight])}]"
-print(f"{'Simulated Annealing':<25} | {sa_best_fit:<12d} | {sa_weight_str:<30}")
+# sa_best_idx = max(range(len(sa_history)), key=lambda i: sa_history[i][2])
+# sa_best_step = sa_history[sa_best_idx]
+# sa_best_weight = sa_best_step[1]
+# sa_best_fit = sa_best_step[2]
+# sa_weight_str = f"[{', '.join([f'{w:.2f}' for w in sa_best_weight])}]"
+# print(f"{'Simulated Annealing':<25} | {sa_best_fit:<12d} | {sa_weight_str:<30}")
 
 # 2. 遺伝学的アルゴリズム（ga_historyの最後の要素から取得）
-ga_final_step = ga_history[-1]
-ga_best_weight = ga_final_step[1]
-ga_best_fit = ga_final_step[2]
-ga_weight_str = f"[{', '.join([f'{w:.2f}' for w in ga_best_weight])}]"
-print(f"{'Genetic Algorithm':<25} | {ga_best_fit:<12d} | {ga_weight_str:<30}")
+# ga_final_step = ga_history[-1]
+# ga_best_weight = ga_final_step[1]
+# ga_best_fit = ga_final_step[2]
+# ga_weight_str = f"[{', '.join([f'{w:.2f}' for w in ga_best_weight])}]"
+# print(f"{'Genetic Algorithm':<25} | {ga_best_fit:<12d} | {ga_weight_str:<30}")
 
-print("=" * 80)
+# print("=" * 80)
 
 
-print("\n" + "=" * 40)
-print(" 練習43：考察データの収集シミュレーション (SA vs GA)")
-print("=" * 40)
+# print("\n" + "=" * 40)
+# print(" 練習43：考察データの収集シミュレーション (SA vs GA)")
+# print("=" * 40)
 
 # 1. 位置点・確定石を極端に重視した「未知の強敵」を用意
-test_opponent_weight = [10.0, 5.0, 300.0, 1000.0]
-eval_test_opponent = make_eval_node(test_opponent_weight)
+# test_opponent_weight = [10.0, 5.0, 300.0, 1000.0]
+# eval_test_opponent = make_eval_node(test_opponent_weight)
 
-# --- 💡 履歴リスト(history)から最良の重みを安全に自動抽出 ---
-w_sa = sa_history[max(range(len(sa_history)), key=lambda i: sa_history[i][2])][1]
-w_ga = ga_history[max(range(len(ga_history)), key=lambda i: ga_history[i][2])][1]
+# ---  履歴リスト(history)から最良の重みを安全に自動抽出 ---
+# w_sa = sa_history[max(range(len(sa_history)), key=lambda i: sa_history[i][2])][1]
+# w_ga = ga_history[max(range(len(ga_history)), key=lambda i: ga_history[i][2])][1]
 
-algorithms = {
-    "Simulated Annealing": w_sa,
-    "Genetic Algorithm": w_ga,
-}
+# algorithms = {
+#    "Simulated Annealing": w_sa,
+#    "Genetic Algorithm": w_ga,
+# }
 
-print("\n【実験①】未知のテストプレイヤーとの対戦（過学習の検証）")
-print(
-    "※学習相手（ベースライン）以外にも汎用的に強いかを50試合（先後交代）で測定します。"
-)
-print("-" * 80)
-print(f"{'アルゴリズム':<20} | {'対テストプレイヤー勝数':<22} | {'勝率':<8}")
-print("-" * 80)
+# print("\n【実験①】未知のテストプレイヤーとの対戦（過学習の検証）")
+# print(
+#    "※学習相手（ベースライン）以外にも汎用的に強いかを50試合（先後交代）で測定します。"
+# )
+# print("-" * 80)
+# print(f"{'アルゴリズム':<20} | {'対テストプレイヤー勝数':<22} | {'勝率':<8}")
+# print("-" * 80)
 
-test_games = 50
-for name, weight in algorithms.items():
-    eval_candidate = make_eval_node(weight)
+# test_games = 50
+# for name, weight in algorithms.items():
+#    eval_candidate = make_eval_node(weight)
 
-    # 汎化性能テスト
-    wins = 0
-    for i in range(test_games):
-        if i % 2 == 0:
-            winner = play_one_game(eval_candidate, eval_test_opponent, depth=2)
-            if winner == BOARD_SENTE:
-                wins += 1
-        else:
-            winner = play_one_game(eval_test_opponent, eval_candidate, depth=2)
-            if winner == BOARD_GOTE:
-                wins += 1
+# 汎化性能テスト
+#    wins = 0
+#    for i in range(test_games):
+#        if i % 2 == 0:
+#            winner = play_one_game(eval_candidate, eval_test_opponent, depth=2)
+#           if winner == BOARD_SENTE:
+#                wins += 1
+#        else:
+#            winner = play_one_game(eval_test_opponent, eval_candidate, depth=2)
+#            if winner == BOARD_GOTE:
+#                wins += 1
 
-    win_rate = (wins / test_games) * 100
-    print(f"{name:<20} | {wins:<5d} / {test_games:<14d} | {win_rate:.1f}%")
+#    win_rate = (wins / test_games) * 100
+#    print(f"{name:<20} | {wins:<5d} / {test_games:<14d} | {win_rate:.1f}%")
 
-print("-" * 80)
+# print("-" * 80)
 
 
-print("\n【実験②】評価ノイズ（再現性）の検証")
-print("※同じ重みでも、ランダム要素によって勝率がどれくらいブレるかを3回再測定します。")
-print("-" * 80)
-print(
-    f"{'アルゴリズム':<20} | {'測定1 (10局)':<12} | {'測定2 (10局)':<12} | {'測定3 (10局)':<12}"
-)
-print("-" * 80)
+# print("\n【実験②】評価ノイズ（再現性）の検証")
+# print("※同じ重みでも、ランダム要素によって勝率がどれくらいブレるかを3回再測定します。")
+# print("-" * 80)
+# print(
+#    f"{'アルゴリズム':<20} | {'測定1 (10局)':<12} | {'測定2 (10局)':<12} | {'測定3 (10局)':<12}"
+# )
+# print("-" * 80)
+
 
 # 最初の共通ベースライン初期値 [3.0, 20.0, 100.0, 500.0]
-initial_w = [3.0, 20.0, 100.0, 500.0]
+# initial_w = [3.0, 20.0, 100.0, 500.0]
 
-for name, weight in algorithms.items():
-    scores = []
-    for _ in range(3):
-        score = fitness(weight, baseline=initial_w, n_games=10, depth=2)
-        scores.append(score)
-    print(f"{name:<20} | {scores[0]:<12d} | {scores[1]:<12d} | {scores[2]:<12d}")
-
-print("-" * 80)
+# for name, weight in algorithms.items():
+#    scores = []
+#    for _ in range(3):
+#        score = fitness(weight, baseline=initial_w, n_games=10, depth=2)
+#        scores.append(score)
+#    print(f"{name:<20} | {scores[0]:<12d} | {scores[1]:<12d} | {scores[2]:<12d}")
+#
+# print("-" * 80)
 
 
 # =====================================================================
@@ -1047,7 +1047,7 @@ experiment_patterns = {
     },
     "pattern 4": {
         "max_iter": 10,
-        "n_games": 25,
+        "n_games": 20,
         "sigma": 15.0,
         "T0": 100.0,
         "T_end": 0.01,
@@ -1131,7 +1131,7 @@ plt.grid(True, linestyle="--", alpha=0.6)
 plt.legend(loc="lower right")
 
 # 画像として保存
-plt.savefig("焼きなまし法実験no.1.png", dpi=300, bbox_inches="tight")
+plt.savefig("焼きなまし法実験no.3.png", dpi=300, bbox_inches="tight")
 plt.show()
 
 # --- 詳細結果のサマリー表示 ---
@@ -1148,6 +1148,28 @@ for name, res in exp_results.items():
         f"{name:<30} | {max_rate:>8.1f}% | {res['best_fitness']:>2d} / {n_games:>2d}局{'':<4} | {res['time']:>6.1f}s | {w_str}"
     )
 print("=" * 105)
+
+# どちらが真に強いか、先後交代で50局直接対決させてみる
+weight_baseline = [3.0, 20.0, 100.0, 500.0]
+weight_optimized = [33.61, 52.05, 105.64, 504.24]  # pattern 1 で得られた最良重み
+
+eval_base = make_eval_node(weight_baseline)
+eval_opt = make_eval_node(weight_optimized)
+
+print("\n--- 最適化重み vs 初期重み 直接対決（50試合） ---")
+wins_opt = 0
+for i in range(50):
+    if i % 2 == 0:
+        winner = play_one_game(eval_opt, eval_base, depth=3)
+        if winner == BOARD_SENTE:
+            wins_opt += 1
+    else:
+        winner = play_one_game(eval_base, eval_opt, depth=3)
+        if winner == BOARD_GOTE:
+            wins_opt += 1
+
+print(f"最適化重みの勝数: {wins_opt} / 50局 (勝率: {wins_opt / 50 * 100:.1f}%)")
+
 
 if __name__ == "__main__":
     othello([BOARD_EMPTY], 3)
