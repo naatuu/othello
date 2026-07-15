@@ -1024,46 +1024,46 @@ initial_w = [3.0, 20.0, 100.0, 500.0]
 
 # 総試合数が 200 になるように設計した実験パターン
 experiment_patterns = {
-    "パターン 1 ": {
-        "max_iter": 20,
-        "n_games": 10,
-        "sigma": 15.0,
-        "T0": 10.0,
-        "T_end": 0.1,
-    },
-    "パターン 2 ": {
+    "pattern 1 ": {
         "max_iter": 10,
-        "n_games": 20,  # 1回の評価精度を高める
+        "n_games": 20,
         "sigma": 15.0,
         "T0": 10.0,
         "T_end": 0.1,
     },
-    "パターン 3": {
-        "max_iter": 20,
-        "n_games": 10,
-        "sigma": 30.0,  # 探索幅を広く
-        "T0": 30.0,  # 初期温度を高めに設定して多様性を確保
-        "T_end": 0.5,
+    "pattern 2 ": {
+        "max_iter": 10,
+        "n_games": 20,
+        "sigma": 5.0,
+        "T0": 5.0,
+        "T_end": 0.01,
     },
-    "パターン 4": {
-        "max_iter": 8,
+    "pattern 3": {
+        "max_iter": 10,
+        "n_games": 20,
+        "sigma": 25.0,
+        "T0": 50.0,
+        "T_end": 1.0,
+    },
+    "pattern 4": {
+        "max_iter": 10,
         "n_games": 25,
         "sigma": 15.0,
-        "T0": 10.0,
-        "T_end": 0.1,
+        "T0": 100.0,
+        "T_end": 0.01,
     },
-    "パターン 5": {
-        "max_iter": 25,
-        "n_games": 8,
-        "sigma": 15.0,
-        "T0": 10.0,
-        "T_end": 0.1,
+    "pattern 5": {
+        "max_iter": 10,
+        "n_games": 20,
+        "sigma": 20.0,
+        "T0": 20.0,
+        "T_end": 0.5,
     },
 }
 exp_results = {}
 
 print("\n" + "=" * 90)
-print(f" 焼きなまし法 5パターン最適化実験開始 (総試合数: 200, 深さ: {depth_fixed})")
+print(f" 焼きなまし法 温度・ノイズ 比較実験開始 (総試合数: 200, 深さ: {depth_fixed})")
 print("=" * 90)
 
 for name, params in experiment_patterns.items():
@@ -1148,3 +1148,6 @@ for name, res in exp_results.items():
         f"{name:<30} | {max_rate:>8.1f}% | {res['best_fitness']:>2d} / {n_games:>2d}局{'':<4} | {res['time']:>6.1f}s | {w_str}"
     )
 print("=" * 105)
+
+if __name__ == "__main__":
+    othello(BOARD_EMPTY, 3)
