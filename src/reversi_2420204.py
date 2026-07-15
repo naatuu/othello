@@ -1150,4 +1150,4 @@ for name, res in exp_results.items():
 print("=" * 105)
 
 if __name__ == "__main__":
-    othello(BOARD_EMPTY, 3)
+    othello([BOARD_EMPTY], 3)
