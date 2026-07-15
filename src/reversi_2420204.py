@@ -314,11 +314,6 @@ def minimax_children(
     # print(f"({count}) My move is {row + 1} {col + 1}.")
 
 
-# othello([BOARD_GOTE], 3)  # 人間先手 vs コンピュータ後手
-# othello([BOARD_SENTE], 3)  # コンピュータ先手 vs 人間後手
-# othello([BOARD_EMPTY], 2)  # コンピュータ vs コンピュータ
-
-
 def alpha_beta(node, turn, count, depth, alpha, beta):  # 練習20_アルファベータ法
     state = node_state(node, turn, count)
     node_check()
@@ -401,12 +396,6 @@ def node_check():
 
 def node_check_end():
     print(f"{NODE_CHECK_COUNT} nodes checked.")
-
-
-# othello([BOARD_GOTE], 4)  # 人間先手 vs コンピュータ後手
-# othello([BOARD_SENTE], 3)  # コンピュータ先手 vs 人間後手
-# othello([BOARD_EMPTY], 2)  # コンピュータ vs コンピュータ
-# othello([None], 2)  # 人間vs人園
 
 
 def board_eval2(board, omomi):  # 練習26_位置点による評価を実装する
