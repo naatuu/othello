@@ -230,9 +230,6 @@ def othello(sente_gote, yomi_depth):  # 練習13_オセロゲーム関数を定�
         turn = change_turn(turn)
 
 
-# othello(None)  # ゲームを開始
-
-
 class Node:
     def __init__(self, board, turn, row, col, value):
         self.board = board  # 盤面の状態
@@ -800,7 +797,7 @@ def simulated_annealing(
 # plt.show()
 
 
-def tournament_select(population, fitnesses, k=3):  # 練習39：トーナメント選択
+def tournament_select(population, fitnesses, k=10):  # 練習39：トーナメント選択
     """k 個をランダムに選び、その中で最良の個体を返す"""
     candidates = random.sample(range(len(population)), k)
     best = max(candidates, key=lambda i: fitnesses[i])
@@ -862,18 +859,20 @@ initial_w = [3.0, 20.0, 100.0, 500.0]
 depth = 2
 n_games_common = 10  # 1回の適合度測定に使う試合数
 
-print("--- 練習42: 3大アルゴリズムの公平比較実験を開始（総予算200試合） ---")
+# print("--- 練習42: 3大アルゴリズムの公平比較実験を開始（総予算200試合） ---")
 
 # 1. 山登り法 (反復20 × 10試合 = 200)
-print("\n[実行中] 山登り法...")
-_, hc_history = hill_climbing(
-    initial_weights=initial_w,
-    max_iter=20,
-    sigma=15.0,
-    baseline=initial_w,
-    n_games=n_games_common,
-    depth=depth,
-)
+# print("\n[実行中] 山登り法...")
+# _, hc_history = hill_climbing(
+# initial_weights = (initial_w,)
+# max_iter = (20,)
+# sigma = (15.0,)
+# baseline = (initial_w,)
+# n_games = (n_games_common,)
+# depth = (depth,)
+
+
+# )
 
 # 2. 焼きなまし法 (反復20 × 10試合 = 200)
 print("\n[実行中] 焼きなまし法...")
